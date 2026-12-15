@@ -16,7 +16,7 @@ grep -q 'kenzok8/small-package' "$IWRT_DIR/feeds.conf.default" || \
 
 # 2) 克隆自定义包（放在 feeds install 之前，使本地包优先于 feed 同名包）
 clone() { [ -d "$2" ] || git clone --depth=1 "$1" "$2"; }
-clone https://github.com/QiuSimons/luci-app-honk.git          package/honk
+clone https://github.com/QiuSimons/luci-app-daeuniverse.git          package/honk
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git    package/nikki
 clone https://github.com/wkccd/quickfile.git                 package/quickfile
 # openwrt-daede 固定到已验证的 df6a949 (2026.07.08)（最新版 2026.11.05 在 CI 上构建失败）
