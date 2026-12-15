@@ -16,7 +16,19 @@ grep -q 'kenzok8/small-package' "$IWRT_DIR/feeds.conf.default" || \
 
 # 2) 克隆自定义包（放在 feeds install 之前，使本地包优先于 feed 同名包）
 clone() { [ -d "$2" ] || git clone --depth=1 "$1" "$2"; }
-clone https://github.com/QiuSimons/luci-app-daeuniverse.git          package/daeuniverse
+clone https://github.com/QiuSimons/luci-app-daeuniverse.git   package/daeuniverse
+# luci-app-daeuniverse 仓库内的 dae 与 openwrt-daede 的 dae 包名冲突，移除之
+rm -rf package/daeuniverse/dae
+# 兼容补丁：新版 luci-app-daeuniverse 的 Makefile（Package config 定义/DAEU_WITH_* 依赖）与 v25.12.0 的 luci.mk 不兼容，去掉它们
+python3 - <<'PYEOF'
+import re
+p='package/daeuniverse/luci-app-daeuniverse/Makefile'
+s=open(p).read()
+s=re.sub(r'define Package/luci-app-daeuniverse/config.*?\nendef\n\n', '', s, flags=re.S)
+s=s.replace(' \\\n\t+DAEU_WITH_HONK:honk \\\n\t+DAEU_WITH_DAE:dae','')
+s=re.sub(r'PKG_CONFIG_DEPENDS:=.*\n','',s)
+open(p,'w').write(s)
+PYEOF
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git    package/nikki
 clone https://github.com/wkccd/quickfile.git                 package/quickfile
 # openwrt-daede 固定到已验证的 df6a949 (2026.07.08)（最新版 2026.11.05 在 CI 上构建失败）
@@ -39,13 +51,8 @@ cp -a "$REPO_DIR/custom/luci/."      feeds/luci/
 cp -a "$REPO_DIR/custom/smpackage/." feeds/smpackage/
 
 # 6) 覆盖自定义包内的菜单更名文件
-#cp "$REPO_DIR/custom/honk/luci-app-honk/po/zh_Hans/honk.po" \
-#   package/honk/luci-app-honk/po/zh_Hans/honk.po
-# honk 预编译核心（上游仓库不含，缺失会导致 CI 尝试 Rust 现场编译而失败）
-#cp "$REPO_DIR/custom/honk/files/honk-core.bin"       package/honk/honk/files/honk-core.bin
-#cp "$REPO_DIR/custom/honk/files/honk-core.bin.stamp" package/honk/honk/files/honk-core.bin.stamp
-#cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
-#   package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
+cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
+   package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
 
 # 7) 默认 LAN IP 192.168.1.2
 sed -i 's/"192\.168\.1\.1"/"192.168.1.2"/' \
