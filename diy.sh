@@ -16,7 +16,7 @@ grep -q 'kenzok8/small-package' "$IWRT_DIR/feeds.conf.default" || \
 
 # 2) 克隆自定义包（放在 feeds install 之前，使本地包优先于 feed 同名包）
 clone() { [ -d "$2" ] || git clone --depth=1 "$1" "$2"; }
-clone https://github.com/QiuSimons/luci-app-daeuniverse.git          package/honk
+clone https://github.com/QiuSimons/luci-app-daeuniverse.git          package/daeuniverse
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git    package/nikki
 clone https://github.com/wkccd/quickfile.git                 package/quickfile
 # openwrt-daede 固定到已验证的 df6a949 (2026.07.08)（最新版 2026.11.05 在 CI 上构建失败）
@@ -39,13 +39,13 @@ cp -a "$REPO_DIR/custom/luci/."      feeds/luci/
 cp -a "$REPO_DIR/custom/smpackage/." feeds/smpackage/
 
 # 6) 覆盖自定义包内的菜单更名文件
-cp "$REPO_DIR/custom/honk/luci-app-honk/po/zh_Hans/honk.po" \
-   package/honk/luci-app-honk/po/zh_Hans/honk.po
+#cp "$REPO_DIR/custom/honk/luci-app-honk/po/zh_Hans/honk.po" \
+#   package/honk/luci-app-honk/po/zh_Hans/honk.po
 # honk 预编译核心（上游仓库不含，缺失会导致 CI 尝试 Rust 现场编译而失败）
-cp "$REPO_DIR/custom/honk/files/honk-core.bin"       package/honk/honk/files/honk-core.bin
-cp "$REPO_DIR/custom/honk/files/honk-core.bin.stamp" package/honk/honk/files/honk-core.bin.stamp
-cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
-   package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
+#cp "$REPO_DIR/custom/honk/files/honk-core.bin"       package/honk/honk/files/honk-core.bin
+#cp "$REPO_DIR/custom/honk/files/honk-core.bin.stamp" package/honk/honk/files/honk-core.bin.stamp
+#cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
+#   package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
 
 # 7) 默认 LAN IP 192.168.1.2
 sed -i 's/"192\.168\.1\.1"/"192.168.1.2"/' \
