@@ -54,6 +54,7 @@ cp -a "$REPO_DIR/custom/smpackage/." feeds/smpackage/
 cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
    package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
 # 注入 daeuniverse 两个预编译核心（--if-needed 会直接复用，跳过 Rust/Go 现场编译）
+mkdir -p package/daeuniverse/honk/files package/daeuniverse/dae/files
 cp -f "$REPO_DIR/custom/honk/files/honk-core.bin"        package/daeuniverse/honk/files/honk-core.bin
 cp -f "$REPO_DIR/custom/honk/files/honk-core.bin.stamp"  package/daeuniverse/honk/files/honk-core.bin.stamp
 cp -f "$REPO_DIR/custom/daeuniverse/files/dae.bin"       package/daeuniverse/dae/files/dae.bin
