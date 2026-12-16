@@ -27,6 +27,11 @@ s=s.replace(' \\\n\t+DAEU_WITH_HONK:honk \\\n\t+DAEU_WITH_DAE:dae','')
 s=re.sub(r'PKG_CONFIG_DEPENDS:=.*\n','',s)
 open(p,'w').write(s)
 PYEOF
+# dae 核心改用随固件内置的 geodata（MetaCubeX geosite + QiuSimons geoip），
+# 避免 feeds 的 v2ray-geoip/v2ray-geosite 缺少 telegram/gfw 分类导致 dae 校验失败。
+sed -i 's#/usr/share/v2ray#/usr/share/daeuniverse#g' \
+  package/daeuniverse/luci-app-daeuniverse/root/etc/init.d/daeuniverse \
+  package/daeuniverse/luci-app-daeuniverse/root/usr/share/ucode/daeuniverse_runtime.uc
 clone https://github.com/nikkinikki-org/OpenWrt-nikki.git    package/nikki
 clone https://github.com/wkccd/quickfile.git                 package/quickfile
 # openwrt-daede 固定到已验证的 df6a949 (2026.07.08)（最新版 2026.11.05 在 CI 上构建失败）
@@ -68,6 +73,10 @@ sed -i 's/"192\.168\.1\.1"/"192.168.1.2"/' \
 cp "$REPO_DIR/configs/x86-64.config" .config
 rm -rf files
 cp -a "$REPO_DIR/files" files
+# 注入 dae 核心使用的地理数据（与 honk config.dae 的 assets 来源一致）
+mkdir -p files/usr/share/daeuniverse
+cp -f "$REPO_DIR/custom/daeuniverse/assets/geoip.dat"  files/usr/share/daeuniverse/geoip.dat
+cp -f "$REPO_DIR/custom/daeuniverse/assets/geosite.dat" files/usr/share/daeuniverse/geosite.dat
 
 # 9) 编译
 make defconfig
