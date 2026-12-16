@@ -1,1 +1,10 @@
-x86_64-unknown-linux-musl
+format=2
+core=honk
+source_url=https://github.com/daeuniverse/honk.git
+revision=d5b13d0e289eb7020c68aee57707107cb1744ab8
+target=x86_64-unknown-linux-musl
+recipe=53ac64dd54d029dea2b17186250a438141a04fc5ba8b2992e73e25c2517e1904
+toolchain_recipe=4783dd4c4e0be568e86503ae0281ec91d86ee8b070a1bbcf6d052b5a646be1c3
+RUSTFLAGS=
+CARGO_ENCODED_RUSTFLAGS=
+sha256=c18549f831eae30c6f86ec2aea2219c3affdd4a5ac794080995574931e5255ba

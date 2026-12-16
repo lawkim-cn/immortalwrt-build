@@ -17,8 +17,6 @@ grep -q 'kenzok8/small-package' "$IWRT_DIR/feeds.conf.default" || \
 # 2) 克隆自定义包（放在 feeds install 之前，使本地包优先于 feed 同名包）
 clone() { [ -d "$2" ] || git clone --depth=1 "$1" "$2"; }
 clone https://github.com/QiuSimons/luci-app-daeuniverse.git   package/daeuniverse
-# luci-app-daeuniverse 仓库内的 dae 与 openwrt-daede 的 dae 包名冲突，移除之
-rm -rf package/daeuniverse/dae
 # 兼容补丁：新版 luci-app-daeuniverse 的 Makefile（Package config 定义/DAEU_WITH_* 依赖）与 v25.12.0 的 luci.mk 不兼容，去掉它们
 python3 - <<'PYEOF'
 import re
@@ -36,6 +34,8 @@ if [ ! -d package/openwrt-daede ]; then
   git clone https://github.com/kenzok8/openwrt-daede.git package/openwrt-daede
   git -C package/openwrt-daede checkout df6a949
 fi
+# openwrt-daede 的 dae 与 daeuniverse 的 dae 包名冲突，移除之（保留 daed 与 luci-app-daede）
+rm -rf package/openwrt-daede/dae
 clone https://github.com/gdy666/luci-app-lucky.git           package/luci-app-lucky
 clone https://github.com/sirpdboy/luci-app-adguardhome.git   package/luci-app-adguardhome
 
@@ -53,6 +53,11 @@ cp -a "$REPO_DIR/custom/smpackage/." feeds/smpackage/
 # 6) 覆盖自定义包内的菜单更名文件
 cp "$REPO_DIR/custom/daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json" \
    package/openwrt-daede/luci-app-daede/root/usr/share/luci/menu.d/luci-app-daede.json
+# 注入 daeuniverse 两个预编译核心（--if-needed 会直接复用，跳过 Rust/Go 现场编译）
+cp -f "$REPO_DIR/custom/honk/files/honk-core.bin"        package/daeuniverse/honk/files/honk-core.bin
+cp -f "$REPO_DIR/custom/honk/files/honk-core.bin.stamp"  package/daeuniverse/honk/files/honk-core.bin.stamp
+cp -f "$REPO_DIR/custom/daeuniverse/files/dae.bin"       package/daeuniverse/dae/files/dae.bin
+cp -f "$REPO_DIR/custom/daeuniverse/files/dae.bin.stamp" package/daeuniverse/dae/files/dae.bin.stamp
 
 # 7) 默认 LAN IP 192.168.1.2
 sed -i 's/"192\.168\.1\.1"/"192.168.1.2"/' \

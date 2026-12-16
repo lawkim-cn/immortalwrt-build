@@ -1,0 +1,9 @@
+format=2
+core=dae
+source_url=https://github.com/olicesx/dae.git
+revision=ba5a1404329989c8e9433f87226454728f3f2c71
+target=x86_64-linux
+recipe=651de8b8533dd847bf4424e30f3160ce094737b762de10ead9a39763a85f6c1e
+GOFLAGS=
+GOAMD64=v1
+sha256=aab5ca4d824bc376c174482c1d1e24cf3a2372a19f581e99f4386a90841d814b
