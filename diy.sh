@@ -16,7 +16,13 @@ grep -q 'kenzok8/small-package' "$IWRT_DIR/feeds.conf.default" || \
 
 # 2) 克隆自定义包（放在 feeds install 之前，使本地包优先于 feed 同名包）
 clone() { [ -d "$2" ] || git clone --depth=1 "$1" "$2"; }
-clone https://github.com/QiuSimons/luci-app-daeuniverse.git   package/daeuniverse
+# daeuniverse 固定到与预编译 honk/dae 核心匹配的提交；升级核心时同步更新这里。
+if [ ! -d package/daeuniverse ]; then
+  git init -q package/daeuniverse
+  git -C package/daeuniverse remote add origin https://github.com/QiuSimons/luci-app-daeuniverse.git
+  git -C package/daeuniverse fetch --depth=1 origin 8a54d12685a9fca0e133ccb2d85075bca9c5c543
+  git -C package/daeuniverse checkout -q FETCH_HEAD
+fi
 # 兼容补丁：新版 luci-app-daeuniverse 的 Makefile（Package config 定义/DAEU_WITH_* 依赖）与 v25.12.0 的 luci.mk 不兼容，去掉它们
 python3 - <<'PYEOF'
 import re
